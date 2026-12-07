@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarNext } from "@/components/CalendarNext";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/json-ld";
 import { createMetadata } from "@/lib/seo";
@@ -97,7 +98,11 @@ export default function CalendarPage() {
         <Link href="/columns/bachi-judge" className="mx-1 text-[var(--teal)] hover:underline">
           バチ抜け発生条件の見極め方
         </Link>
-        に書いています。
+        に書いています。使うルアーは
+        <Link href="/lures" className="mx-1 text-[var(--teal)] hover:underline">
+          バチ抜けルアー一覧
+        </Link>
+        から探せます。
       </p>
 
       <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
@@ -136,6 +141,8 @@ export default function CalendarPage() {
           );
         })}
       </div>
+
+      <CalendarNext />
 
       <section className="mt-10 space-y-2 text-[12px] leading-[1.9] text-[var(--muted)]">
         <h2 className="text-xs tracking-[0.1em]">このカレンダーについて</h2>
