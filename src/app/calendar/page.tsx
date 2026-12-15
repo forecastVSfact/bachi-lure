@@ -27,7 +27,7 @@ export function generateMetadata() {
   const year = seasonMonths(todayJst())[0].year;
   return createMetadata({
     title: `${year}年バチ抜けカレンダー｜潮回り（大潮・中潮・小潮）・満潮・日没`,
-    description: `${year}年のバチ抜けシーズン(1〜4月)の潮回り(大潮・中潮・小潮)、東京の満潮・干潮の時刻、日没の時刻、新月・満月を、月ごとに一覧できるカレンダー。釣行日を決める1枚に。`,
+    description: `${year}年のバチ抜けシーズン(1〜4月)の潮回り(大潮・中潮・小潮)、東京の満潮の時刻、日没の時刻、新月・満月を、月ごとに一覧できるカレンダー。釣行日を決める1枚に。`,
     path: "/calendar",
     keywords: [
       "バチ抜けカレンダー",
@@ -120,11 +120,10 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
       <table className="w-full table-fixed border-collapse text-[12px]">
         <thead>
           <tr className="border-b border-[var(--border)] text-[10px] text-[var(--muted)]">
-            <th className="w-[16%] py-1 text-left font-normal">日</th>
-            <th className="w-[22%] py-1 text-left font-normal">潮回り</th>
-            {hasTide ? <th className="w-[26%] py-1 text-left font-normal text-[var(--paper)]">満潮</th> : null}
-            <th className="w-[16%] py-1 text-left font-normal text-[var(--paper)]">日没</th>
-            {hasTide ? <th className="w-[20%] py-1 text-left font-normal">干潮</th> : null}
+            <th className="w-[18%] py-1 text-left font-normal">日</th>
+            <th className="w-[20%] py-1 text-left font-normal">潮回り</th>
+            {hasTide ? <th className="w-[34%] py-1 text-left font-normal text-[var(--paper)]">満潮</th> : null}
+            <th className="w-[28%] py-1 text-left font-normal text-[var(--paper)]">日没</th>
           </tr>
         </thead>
         <tbody>
@@ -175,11 +174,6 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
                   </td>
                 ) : null}
                 <td className="py-1 text-[13px] font-medium text-[var(--paper)]">{sunsetJst(day.iso) ?? "—"}</td>
-                {hasTide ? (
-                  <td className="py-1 text-[var(--muted)]">
-                    <Events events={tide?.low ?? []} />
-                  </td>
-                ) : null}
               </tr>
             );
           })}
@@ -208,7 +202,7 @@ export default function CalendarPage() {
       <h1 className="serif-title mb-4 text-2xl font-bold md:text-3xl">{year}年バチ抜けカレンダー</h1>
       <p className="mb-3 text-[13px] leading-[1.9] text-[var(--paper)]">
         釣行の日を決めるための、バチ抜けシーズン(1月から4月)のカレンダーです。毎日の潮回り(大潮・中潮・小潮)、
-        {hasTide ? `${TIDE_STATION}の満潮・干潮の時刻と潮位、` : ""}日没の時刻、新月・満月を、月ごとに並べています。バチ抜けの条件として語られる「大潮前後」「新月・満月」の日が、ひと目で分かります。
+        {hasTide ? `${TIDE_STATION}の満潮の時刻と潮位、` : ""}日没の時刻、新月・満月を、月ごとに並べています。バチ抜けの条件として語られる「大潮前後」「新月・満月」の日が、ひと目で分かります。
       </p>
       <p className="mb-6 text-[13px] leading-[1.9] text-[var(--paper)]">
         ただし、潮回りだけで抜ける日が決まるわけではありません。見極め方は
@@ -236,7 +230,7 @@ export default function CalendarPage() {
 
       <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
         <p>
-          <span>🌑新月 🌓上弦 🌕満月 🌗下弦 ／ 時刻は日本時間 ／ 満潮・干潮の小さい数字は潮位(cm)</span>
+          <span>🌑新月 🌓上弦 🌕満月 🌗下弦 ／ 時刻は日本時間 ／ 満潮の小さい数字は潮位(cm)</span>
         </p>
         <p className="mt-1">
           <span className="mr-3 rounded-sm bg-[rgba(239,159,39,0.28)] px-1.5 font-bold text-[var(--amber)]">本命</span>
@@ -270,7 +264,7 @@ export default function CalendarPage() {
         {hasTide ? (
           <>
             <p>
-              満潮・干潮の時刻と潮位は、
+              満潮の時刻と潮位は、
               <a
                 href="https://www.data.jma.go.jp/gmd/kaiyou/db/tide/suisan/"
                 target="_blank"
@@ -279,15 +273,15 @@ export default function CalendarPage() {
               >
                 気象庁「潮位表」
               </a>
-              の{TIDE_STATION}の{TIDE_YEAR}年の推算値(天文潮位)から、満潮・干潮だけを取り出して加工したものです。潮位は潮位表基準面からの高さ(cm)です。
+              の{TIDE_STATION}の{TIDE_YEAR}年の推算値(天文潮位)から、満潮だけを取り出して加工したものです。潮位は潮位表基準面からの高さ(cm)です。
             </p>
             <p>
-              推算値なので、気圧や風、天候による実際の潮位とは異なります。また、{TIDE_STATION}の値なので、釣り場によって満潮・干潮の時刻や潮位は変わります。釣行前に、釣り場に近い地点の潮位表で確認してください。
+              推算値なので、気圧や風、天候による実際の潮位とは異なります。また、{TIDE_STATION}の値なので、釣り場によって満潮の時刻や潮位は変わります。釣行前に、釣り場に近い地点の潮位表で確認してください。
             </p>
           </>
         ) : (
           <p>
-            このページには、{year}年の満潮・干潮の時刻や潮位は載せていません。釣行前には、気象庁や海上保安庁の潮位表などで、釣り場の時刻を確認してください。
+            このページには、{year}年の満潮の時刻や潮位は載せていません。釣行前には、気象庁や海上保安庁の潮位表などで、釣り場の時刻を確認してください。
           </p>
         )}
         <p>
