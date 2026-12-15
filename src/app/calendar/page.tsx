@@ -51,8 +51,8 @@ const TIDE_TEXT: Record<TideName, string> = {
 };
 
 const BACHI_CELL: Record<NonNullable<CalendarDay["bachi"]>, string> = {
-  本命: "bg-[rgba(239,159,39,0.28)]",
-  候補: "bg-[rgba(239,159,39,0.10)]"
+  本命: "border-[var(--amber)] bg-[rgba(239,159,39,0.45)]",
+  候補: "border-[rgba(239,159,39,0.75)] bg-[rgba(239,159,39,0.2)]"
 };
 
 function DayCell({
@@ -66,14 +66,15 @@ function DayCell({
   sunset: string | null;
   isToday: boolean;
 }) {
+  const border = day.bachi ? BACHI_CELL[day.bachi] : isToday ? "border-[var(--amber)]" : "border-[var(--border)]";
   return (
     <div
-      className={`flex min-h-[6rem] flex-col rounded-sm border px-[3px] py-1 ${
-        isToday ? "border-[var(--amber)]" : "border-[var(--border)]"
-      } ${day.bachi ? BACHI_CELL[day.bachi] : ""}`}
+      className={`flex min-h-[7.2rem] flex-col rounded-sm border px-[2px] py-1 ${border} ${
+        isToday && !day.bachi ? "ring-1 ring-[var(--amber)]" : ""
+      }`}
     >
       <div className="flex items-start justify-between leading-none">
-        <span className={`text-[12px] ${isToday ? "font-bold text-[var(--amber)]" : "text-[var(--paper)]"}`}>
+        <span className={`text-[13px] ${isToday ? "font-bold text-[var(--amber)]" : "text-[var(--paper)]"}`}>
           {day.day}
         </span>
         <span
@@ -84,30 +85,40 @@ function DayCell({
           {day.phase ?? ""}
         </span>
       </div>
-      <div className={`mt-1 text-center text-[11px] leading-tight ${TIDE_TEXT[day.tide]}`}>{day.tide}</div>
-      <div className="h-[11px] text-center text-[9px] leading-[11px] text-[var(--amber)]">
-        <span className={day.bachi === "本命" ? "font-bold" : ""}>{day.bachi ?? ""}</span>
+      <div className={`mt-1 text-center text-[12px] leading-tight ${TIDE_TEXT[day.tide]}`}>{day.tide}</div>
+      <div className="h-[14px] text-center text-[11px] leading-[14px] text-[var(--amber)]">
+        {day.bachi ? (
+          <span className={`rounded-sm bg-[var(--amber)] px-[3px] text-[#1a1204] ${day.bachi === "本命" ? "font-black" : "font-bold"}`}>
+            {day.bachi}
+          </span>
+        ) : null}
       </div>
       {high ? (
-        <div className="mt-auto text-center text-[10px] leading-[1.35] text-[var(--paper)]">
+        <div className="mt-auto space-y-[1px]">
           {high.length > 0 ? (
-            high.map(([time]) => (
-              <div key={time}>
-                <span className="mr-[2px] text-[8px] text-[var(--muted)]">満</span>
-                {time}
-              </div>
-            ))
+            high.map(([time]) => <TimeLine key={time} kind="満" time={time} />)
           ) : (
-            <div className="text-[var(--muted)]">—</div>
+            <div className="text-center text-[11px] text-[var(--muted)]">—</div>
           )}
         </div>
       ) : null}
-      <div
-        className={`text-center text-[10px] leading-[1.35] text-[var(--paper)] ${high ? "" : "mt-auto"}`}
-      >
-        <span className="mr-[2px] text-[8px] text-[var(--muted)]">没</span>
-        {sunset ?? "—"}
+      <div className={high ? "mt-[1px]" : "mt-auto"}>
+        <TimeLine kind="没" time={sunset ?? "—"} />
       </div>
+    </div>
+  );
+}
+
+/** 満潮(青緑の「満」)と日没(橙の「没」)を、色の印で見分けられるようにする */
+function TimeLine({ kind, time }: { kind: "満" | "没"; time: string }) {
+  const badge =
+    kind === "満"
+      ? "bg-[rgba(29,158,117,0.3)] text-[#5fe3b8]"
+      : "bg-[rgba(255,120,80,0.3)] text-[#ff9a7a]";
+  return (
+    <div className="flex items-center justify-center gap-[2px] text-[11px] font-medium leading-[1.3] text-[var(--paper)]">
+      <span className={`rounded-sm px-[2px] text-[9px] font-bold leading-[13px] ${badge}`}>{kind}</span>
+      {time}
     </div>
   );
 }
@@ -196,11 +207,11 @@ export default function CalendarPage() {
 
       <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
         <p>
-          <span>満＝満潮の時刻、没＝日没の時刻（日本時間） ／ 新月・満月の日は、日付の右に表示</span>
+          <span><span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／ <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 新月・満月の日は、日付の右に表示</span>
         </p>
         <p className="mt-1">
-          <span className="mr-3 rounded-sm bg-[rgba(239,159,39,0.28)] px-1.5 font-bold text-[var(--amber)]">本命</span>
-          <span className="mr-3 rounded-sm bg-[rgba(239,159,39,0.10)] px-1.5 text-[var(--amber)]">候補</span>
+          <span className="mr-3 rounded-sm bg-[var(--amber)] px-1.5 font-black text-[#1a1204]">本命</span>
+          <span className="mr-3 rounded-sm bg-[var(--amber)] px-1.5 font-bold text-[#1a1204]">候補</span>
           <span>管理人のバチ抜けの目安 ／ 黄色の枠が今日</span>
         </p>
       </div>
