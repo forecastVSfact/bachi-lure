@@ -77,13 +77,11 @@ function DayCell({
         <span className={`text-[13px] ${isToday ? "font-bold text-[var(--amber)]" : "text-[var(--paper)]"}`}>
           {day.day}
         </span>
-        <span
-          className={`text-[9px] ${
-            day.phase === "新月" || day.phase === "満月" ? "text-[var(--paper)]" : "text-[var(--muted)]"
-          }`}
-        >
-          {day.phase ?? ""}
-        </span>
+        {day.phase === "新月" || day.phase === "満月" ? (
+          <span className="text-[15px] leading-none" role="img" aria-label={day.phase} title={day.phase}>
+            {day.phase === "新月" ? "🌑" : "🌕"}
+          </span>
+        ) : null}
       </div>
       <div className={`mt-1 text-center text-[12px] leading-tight ${TIDE_TEXT[day.tide]}`}>{day.tide}</div>
       <div className="h-[14px] text-center text-[11px] leading-[14px] text-[var(--amber)]">
@@ -207,7 +205,7 @@ export default function CalendarPage() {
 
       <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
         <p>
-          <span><span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／ <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 新月・満月の日は、日付の右に表示</span>
+          <span><span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／ <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 🌑新月・🌕満月の日は、日付の右に表示</span>
         </p>
         <p className="mt-1">
           <span className="mr-3 rounded-sm bg-[var(--amber)] px-1.5 font-black text-[#1a1204]">本命</span>
