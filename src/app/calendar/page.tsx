@@ -68,26 +68,6 @@ function weekdayClass(weekday: number): string {
   return "text-[var(--paper)]";
 }
 
-/** 大潮が続く日を「1/8(金)〜1/11(月)」のようにまとめる */
-function springTideRanges(month: CalendarMonth): string[] {
-  const label = (d: CalendarDay) => `${month.month}/${d.day}(${WEEKDAYS[d.weekday]})`;
-  const ranges: string[] = [];
-  let start: CalendarDay | null = null;
-  let prev: CalendarDay | null = null;
-  for (const day of month.days) {
-    if (day.tide === "大潮") {
-      if (!start) start = day;
-      prev = day;
-    } else if (start && prev) {
-      ranges.push(start === prev ? label(start) : `${label(start)}〜${label(prev)}`);
-      start = null;
-      prev = null;
-    }
-  }
-  if (start && prev) ranges.push(start === prev ? label(start) : `${label(start)}〜${label(prev)}`);
-  return ranges;
-}
-
 function Events({ events }: { events: TideEvent[] }) {
   if (events.length === 0) return <span className="text-[var(--muted)]">—</span>;
   return (
@@ -106,17 +86,12 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
   // 潮位データは TIDE_YEAR 分だけ。ほかの年は時刻の列を出さない
   const hasTide = month.year === TIDE_YEAR;
   const tides: TideDay[] = hasTide ? tideDaysOfMonth(month.month) : [];
-  const springRanges = springTideRanges(month);
 
   return (
     <section id={`m${month.month}`} aria-label={`${month.year}年${month.month}月`} className="scroll-mt-20">
-      <h2 className="section-title mb-2">
+      <h2 className="section-title mb-3">
         {month.year}年{month.month}月
       </h2>
-      <p className="mb-3 text-[12px] leading-[1.8] text-[var(--paper)]">
-        <span className="mr-2 text-[var(--teal)]">大潮の日</span>
-        {springRanges.length > 0 ? springRanges.join("、") : "この月はありません"}
-      </p>
       <table className="w-full table-fixed border-collapse text-[12px]">
         <thead>
           <tr className="border-b border-[var(--border)] text-[10px] text-[var(--muted)]">
