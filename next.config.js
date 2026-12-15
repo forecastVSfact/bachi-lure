@@ -4,6 +4,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/calendar/2027",
+        destination: "/calendar",
+        permanent: true
+      },
+      {
         source: "/:path+/",
         destination: "/:path+",
         permanent: true
