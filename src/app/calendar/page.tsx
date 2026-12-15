@@ -176,8 +176,8 @@ export default function CalendarPage() {
       />
       <h1 className="serif-title mb-4 text-2xl font-bold md:text-3xl">{year}年バチ抜けカレンダー</h1>
       <p className="mb-3 text-[13px] leading-[1.9] text-[var(--paper)]">
-        釣行の日を決めるための、バチ抜けシーズン(1月から4月)のカレンダーです。毎日の潮回り(大潮・中潮・小潮)、
-        {hasTide ? `${TIDE_STATION}の満潮の時刻と潮位、` : ""}日没の時刻、新月・満月を、月ごとに並べています。バチ抜けの条件として語られる「大潮前後」「新月・満月」の日が、ひと目で分かります。
+        釣行日を決めるための、1〜4月のバチ抜けカレンダーです。潮回り(大潮・中潮・小潮)、
+        {hasTide ? "満潮" : ""}と日没の時刻、新月・満月を、月ごとに並べています。
       </p>
       <p className="mb-6 text-[13px] leading-[1.9] text-[var(--paper)]">
         ただし、潮回りだけで抜ける日が決まるわけではありません。見極め方は
