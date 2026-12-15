@@ -42,13 +42,6 @@ export function generateMetadata() {
   });
 }
 
-const PHASE_ICON: Record<NonNullable<CalendarDay["phase"]>, string> = {
-  新月: "🌑",
-  上弦: "🌓",
-  満月: "🌕",
-  下弦: "🌗"
-};
-
 const TIDE_TEXT: Record<TideName, string> = {
   大潮: "font-bold text-[var(--teal)]",
   中潮: "text-[var(--paper)]",
@@ -57,103 +50,101 @@ const TIDE_TEXT: Record<TideName, string> = {
   若潮: "text-[var(--muted)]"
 };
 
-const BACHI_ROW: Record<string, string> = {
-  本命: "border-l-4 border-l-[var(--amber)] bg-[rgba(239,159,39,0.28)]",
-  候補: "border-l-4 border-l-[rgba(239,159,39,0.6)] bg-[rgba(239,159,39,0.10)]",
-  なし: "border-l-4 border-l-transparent"
+const BACHI_CELL: Record<NonNullable<CalendarDay["bachi"]>, string> = {
+  本命: "bg-[rgba(239,159,39,0.28)]",
+  候補: "bg-[rgba(239,159,39,0.10)]"
 };
 
-function weekdayClass(weekday: number): string {
-  if (weekday === 0 || weekday === 6) return "text-[var(--amber)]";
-  return "text-[var(--paper)]";
-}
-
-function Events({ events }: { events: TideEvent[] }) {
-  if (events.length === 0) return <span className="text-[var(--muted)]">—</span>;
+function DayCell({
+  day,
+  high,
+  sunset,
+  isToday
+}: {
+  day: CalendarDay;
+  high: TideEvent[] | null;
+  sunset: string | null;
+  isToday: boolean;
+}) {
   return (
-    <>
-      {events.map(([time, cm]) => (
-        <div key={time} className="whitespace-nowrap leading-[1.5]">
-          {time}
-          <span className="ml-1 text-[10px] text-[var(--muted)]">{cm}</span>
+    <div
+      className={`flex min-h-[6rem] flex-col rounded-sm border px-[3px] py-1 ${
+        isToday ? "border-[var(--amber)]" : "border-[var(--border)]"
+      } ${day.bachi ? BACHI_CELL[day.bachi] : ""}`}
+    >
+      <div className="flex items-start justify-between leading-none">
+        <span className={`text-[12px] ${isToday ? "font-bold text-[var(--amber)]" : "text-[var(--paper)]"}`}>
+          {day.day}
+        </span>
+        <span
+          className={`text-[9px] ${
+            day.phase === "新月" || day.phase === "満月" ? "text-[var(--paper)]" : "text-[var(--muted)]"
+          }`}
+        >
+          {day.phase ?? ""}
+        </span>
+      </div>
+      <div className={`mt-1 text-center text-[11px] leading-tight ${TIDE_TEXT[day.tide]}`}>{day.tide}</div>
+      <div className="h-[11px] text-center text-[9px] leading-[11px] text-[var(--amber)]">
+        <span className={day.bachi === "本命" ? "font-bold" : ""}>{day.bachi ?? ""}</span>
+      </div>
+      {high ? (
+        <div className="mt-auto text-center text-[10px] leading-[1.35] text-[var(--paper)]">
+          {high.length > 0 ? (
+            high.map(([time]) => (
+              <div key={time}>
+                <span className="mr-[2px] text-[8px] text-[var(--muted)]">満</span>
+                {time}
+              </div>
+            ))
+          ) : (
+            <div className="text-[var(--muted)]">—</div>
+          )}
         </div>
-      ))}
-    </>
+      ) : null}
+      <div
+        className={`text-center text-[10px] leading-[1.35] text-[var(--paper)] ${high ? "" : "mt-auto"}`}
+      >
+        <span className="mr-[2px] text-[8px] text-[var(--muted)]">没</span>
+        {sunset ?? "—"}
+      </div>
+    </div>
   );
 }
 
-function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: string }) {
-  // 潮位データは TIDE_YEAR 分だけ。ほかの年は時刻の列を出さない
+function MonthGrid({ month, todayIso }: { month: CalendarMonth; todayIso: string }) {
+  // 潮位データは TIDE_YEAR 分だけ。ほかの年は満潮の時刻を出さない
   const hasTide = month.year === TIDE_YEAR;
   const tides: TideDay[] = hasTide ? tideDaysOfMonth(month.month) : [];
+  const lead = month.days[0].weekday;
 
   return (
     <section id={`m${month.month}`} aria-label={`${month.year}年${month.month}月`} className="scroll-mt-20">
       <h2 className="section-title mb-3">
         {month.year}年{month.month}月
       </h2>
-      <table className="w-full table-fixed border-collapse text-[12px]">
-        <thead>
-          <tr className="border-b border-[var(--border)] text-[10px] text-[var(--muted)]">
-            <th className="w-[18%] py-1 text-left font-normal">日</th>
-            <th className="w-[20%] py-1 text-left font-normal">潮回り</th>
-            {hasTide ? <th className="w-[34%] py-1 text-left font-normal text-[var(--paper)]">満潮</th> : null}
-            <th className="w-[28%] py-1 text-left font-normal text-[var(--paper)]">日没</th>
-          </tr>
-        </thead>
-        <tbody>
-          {month.days.map((day) => {
-            const tide = tides.find((t) => t.date === day.iso);
-            const isToday = day.iso === todayIso;
-            return (
-              <tr
-                key={day.iso}
-                className={`border-b border-[var(--border)] align-top ${
-                  isToday ? "outline outline-1 -outline-offset-1 outline-[var(--amber)]" : ""
-                } ${BACHI_ROW[day.bachi ?? "なし"]}`}
-              >
-                <td className={`py-1 pl-1 ${weekdayClass(day.weekday)}`}>
-                  <span className="text-[13px]">{day.day}</span>
-                  <span className="ml-0.5 text-[10px]">{WEEKDAYS[day.weekday]}</span>
-                  {day.phase ? (
-                    <div
-                      className={`text-[10px] leading-tight ${
-                        day.phase === "新月" || day.phase === "満月" ? "text-[var(--paper)]" : "text-[var(--muted)]"
-                      }`}
-                    >
-                      {PHASE_ICON[day.phase]}
-                      {day.phase}
-                    </div>
-                  ) : null}
-                </td>
-                <td className="py-1">
-                  <div className={`text-[12px] ${TIDE_TEXT[day.tide]} ${day.bachi ? "font-semibold" : ""}`}>
-                    {day.tide}
-                  </div>
-                  {day.tideDayNo || day.beforeSpring || day.bachi ? (
-                    <div className="text-[10px] leading-tight text-[var(--muted)]">
-                      {day.tideDayNo ? `${day.tideDayNo}日目` : day.beforeSpring ? "大潮前" : ""}
-                      {day.bachi ? (
-                        <span
-                          className={`ml-1 text-[11px] text-[var(--amber)] ${day.bachi === "本命" ? "font-bold" : ""}`}
-                        >
-                          {day.bachi}
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </td>
-                {hasTide ? (
-                  <td className="py-1 text-[13px] font-medium text-[var(--paper)]">
-                    <Events events={tide?.high ?? []} />
-                  </td>
-                ) : null}
-                <td className="py-1 text-[13px] font-medium text-[var(--paper)]">{sunsetJst(day.iso) ?? "—"}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="grid grid-cols-7 gap-[3px]">
+        {WEEKDAYS.map((w, i) => (
+          <div
+            key={w}
+            className={`pb-1 text-center text-[10px] ${i === 0 || i === 6 ? "text-[var(--amber)]" : "text-[var(--muted)]"}`}
+          >
+            {w}
+          </div>
+        ))}
+        {Array.from({ length: lead }).map((_, i) => (
+          <div key={`blank-${i}`} />
+        ))}
+        {month.days.map((day) => (
+          <DayCell
+            key={day.iso}
+            day={day}
+            high={hasTide ? (tides.find((t) => t.date === day.iso)?.high ?? []) : null}
+            sunset={sunsetJst(day.iso)}
+            isToday={day.iso === todayIso}
+          />
+        ))}
+      </div>
     </section>
   );
 }
@@ -205,7 +196,7 @@ export default function CalendarPage() {
 
       <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
         <p>
-          <span>🌑新月 🌓上弦 🌕満月 🌗下弦 ／ 時刻は日本時間 ／ 満潮の小さい数字は潮位(cm)</span>
+          <span>満＝満潮の時刻、没＝日没の時刻（日本時間） ／ 新月・満月の日は、日付の右に表示</span>
         </p>
         <p className="mt-1">
           <span className="mr-3 rounded-sm bg-[rgba(239,159,39,0.28)] px-1.5 font-bold text-[var(--amber)]">本命</span>
@@ -228,7 +219,7 @@ export default function CalendarPage() {
 
       <div className="space-y-10">
         {months.map((month) => (
-          <MonthTable key={`${month.year}-${month.month}`} month={month} todayIso={today.iso} />
+          <MonthGrid key={`${month.year}-${month.month}`} month={month} todayIso={today.iso} />
         ))}
       </div>
 
