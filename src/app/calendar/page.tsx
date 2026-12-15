@@ -26,8 +26,8 @@ function seasonMonths(today: { year: number; month: number }) {
 export function generateMetadata() {
   const year = seasonMonths(todayJst())[0].year;
   return createMetadata({
-    title: `${year}年バチ抜けカレンダー｜潮回り（大潮・中潮・小潮）・満潮・日没・月齢`,
-    description: `${year}年のバチ抜けシーズン(1〜4月)の潮回り(大潮・中潮・小潮)、東京の満潮・干潮の時刻、日没の時刻、月齢・新月/満月を、月ごとに一覧できるカレンダー。釣行日を決める1枚に。`,
+    title: `${year}年バチ抜けカレンダー｜潮回り（大潮・中潮・小潮）・満潮・日没`,
+    description: `${year}年のバチ抜けシーズン(1〜4月)の潮回り(大潮・中潮・小潮)、東京の満潮・干潮の時刻、日没の時刻、新月・満月を、月ごとに一覧できるカレンダー。釣行日を決める1枚に。`,
     path: "/calendar",
     keywords: [
       "バチ抜けカレンダー",
@@ -37,7 +37,6 @@ export function generateMetadata() {
       "満潮",
       "日没",
       "大潮",
-      "月齢",
       "シーバス"
     ]
   });
@@ -123,13 +122,9 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
           <tr className="border-b border-[var(--border)] text-[10px] text-[var(--muted)]">
             <th className="w-[16%] py-1 text-left font-normal">日</th>
             <th className="w-[22%] py-1 text-left font-normal">潮回り</th>
-            {hasTide ? (
-              <>
-                <th className="w-[22%] py-1 text-left font-normal">満潮</th>
-                <th className="w-[22%] py-1 text-left font-normal">干潮</th>
-              </>
-            ) : null}
-            <th className="w-[18%] py-1 text-left font-normal">日没</th>
+            {hasTide ? <th className="w-[26%] py-1 text-left font-normal text-[var(--paper)]">満潮</th> : null}
+            <th className="w-[16%] py-1 text-left font-normal text-[var(--paper)]">日没</th>
+            {hasTide ? <th className="w-[20%] py-1 text-left font-normal">干潮</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -146,16 +141,16 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
                 <td className={`py-1 pl-1 ${weekdayClass(day.weekday)}`}>
                   <span className="text-[13px]">{day.day}</span>
                   <span className="ml-0.5 text-[10px]">{WEEKDAYS[day.weekday]}</span>
-                  <div className="text-[10px] leading-tight text-[var(--muted)]">
-                    {day.phase ? (
-                      <span className={day.phase === "新月" || day.phase === "満月" ? "text-[var(--paper)]" : ""}>
-                        {PHASE_ICON[day.phase]}
-                        {day.phase}
-                      </span>
-                    ) : (
-                      `月齢${day.moonAge.toFixed(1)}`
-                    )}
-                  </div>
+                  {day.phase ? (
+                    <div
+                      className={`text-[10px] leading-tight ${
+                        day.phase === "新月" || day.phase === "満月" ? "text-[var(--paper)]" : "text-[var(--muted)]"
+                      }`}
+                    >
+                      {PHASE_ICON[day.phase]}
+                      {day.phase}
+                    </div>
+                  ) : null}
                 </td>
                 <td className="py-1">
                   <div className={`text-[12px] ${TIDE_TEXT[day.tide]} ${day.bachi ? "font-semibold" : ""}`}>
@@ -175,16 +170,16 @@ function MonthTable({ month, todayIso }: { month: CalendarMonth; todayIso: strin
                   ) : null}
                 </td>
                 {hasTide ? (
-                  <>
-                    <td className="py-1 text-[var(--paper)]">
-                      <Events events={tide?.high ?? []} />
-                    </td>
-                    <td className="py-1 text-[var(--paper)]">
-                      <Events events={tide?.low ?? []} />
-                    </td>
-                  </>
+                  <td className="py-1 text-[13px] font-medium text-[var(--paper)]">
+                    <Events events={tide?.high ?? []} />
+                  </td>
                 ) : null}
-                <td className="py-1 text-[var(--paper)]">{sunsetJst(day.iso) ?? "—"}</td>
+                <td className="py-1 text-[13px] font-medium text-[var(--paper)]">{sunsetJst(day.iso) ?? "—"}</td>
+                {hasTide ? (
+                  <td className="py-1 text-[var(--muted)]">
+                    <Events events={tide?.low ?? []} />
+                  </td>
+                ) : null}
               </tr>
             );
           })}
@@ -213,7 +208,7 @@ export default function CalendarPage() {
       <h1 className="serif-title mb-4 text-2xl font-bold md:text-3xl">{year}年バチ抜けカレンダー</h1>
       <p className="mb-3 text-[13px] leading-[1.9] text-[var(--paper)]">
         釣行の日を決めるための、バチ抜けシーズン(1月から4月)のカレンダーです。毎日の潮回り(大潮・中潮・小潮)、
-        {hasTide ? `${TIDE_STATION}の満潮・干潮の時刻と潮位、` : ""}日没の時刻、月齢、新月・満月を、月ごとに並べています。バチ抜けの条件として語られる「大潮前後」「新月・満月」の日が、ひと目で分かります。
+        {hasTide ? `${TIDE_STATION}の満潮・干潮の時刻と潮位、` : ""}日没の時刻、新月・満月を、月ごとに並べています。バチ抜けの条件として語られる「大潮前後」「新月・満月」の日が、ひと目で分かります。
       </p>
       <p className="mb-6 text-[13px] leading-[1.9] text-[var(--paper)]">
         ただし、潮回りだけで抜ける日が決まるわけではありません。見極め方は
@@ -296,13 +291,13 @@ export default function CalendarPage() {
           </p>
         )}
         <p>
-          月齢は、新月の時刻から、その日の正午(日本時間)までの経過日数です。潮回りは、旧暦の日にもとづく目安の区分(大潮は旧暦の29〜2日と14〜17日ごろ、小潮は7〜9日と22〜24日ごろなど)で、海上保安庁が紹介している区分に従っています。
+          潮回りは、旧暦の日にもとづく目安の区分(大潮は旧暦の29〜2日と14〜17日ごろ、小潮は7〜9日と22〜24日ごろなど)で、海上保安庁が紹介している区分に従っています。
         </p>
         <p>
           潮回りの「○日目」は、同じ潮名が続く日を数えたものです。大潮の前の中潮は2日間で、日数ではなく「大潮前」と表示しています。旧暦の日では、候補が2・3・6日と17・18・21日、本命が4・5日と19・20日です。
         </p>
         <p>
-          日没は東京の位置から、月齢・潮回りは新月の時刻から、当サイトで計算しています。潮名の区分は、新聞や釣り雑誌、潮見表によって1〜2日ずれることがあります。
+          日没は東京の位置から、潮回りと新月・満月は新月の時刻から、当サイトで計算しています。潮名の区分は、新聞や釣り雑誌、潮見表によって1〜2日ずれることがあります。
         </p>
       </section>
     </div>

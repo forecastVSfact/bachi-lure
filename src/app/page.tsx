@@ -59,7 +59,7 @@ export default async function HomePage() {
       >
         <span>
           バチ抜けカレンダー
-          <span className="ml-2 text-[11px] text-[var(--muted)]">潮回り・満潮・日没・月齢</span>
+          <span className="ml-2 text-[11px] text-[var(--muted)]">潮回り・満潮・日没</span>
         </span>
         <span aria-hidden>→</span>
       </Link>
