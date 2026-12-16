@@ -158,6 +158,68 @@ function MonthGrid({ month, todayIso }: { month: CalendarMonth; todayIso: string
   );
 }
 
+/** 今日以降で、いちばん近い「候補・本命」の連なり(最大5日)を返す */
+function nextBachiRun(months: CalendarMonth[], todayIso: string): CalendarDay[] {
+  const days = months.flatMap((m) => m.days);
+  const start = days.findIndex((d) => d.iso >= todayIso && d.bachi);
+  if (start < 0) return [];
+  const run: CalendarDay[] = [];
+  for (let i = start; i < days.length && days[i].bachi && run.length < 5; i++) run.push(days[i]);
+  return run;
+}
+
+/** ページの先頭に置く、次の釣行日の候補。開くたびに見る理由になる */
+function NextBachi({ months, todayIso }: { months: CalendarMonth[]; todayIso: string }) {
+  const run = nextBachiRun(months, todayIso);
+  if (run.length === 0) return null;
+  const tideByDate = new Map<string, TideEvent[]>();
+  for (const m of months) {
+    if (m.year !== TIDE_YEAR) continue;
+    for (const t of tideDaysOfMonth(m.month)) tideByDate.set(t.date, t.high);
+  }
+
+  return (
+    <section
+      aria-labelledby="next-bachi-heading"
+      className="mb-6 rounded-sm border border-[var(--amber)] bg-[rgba(239,159,39,0.08)] px-3 py-3"
+    >
+      <h2 id="next-bachi-heading" className="mb-2 text-[13px] font-bold text-[var(--amber)]">
+        次の候補日
+      </h2>
+      <ul className="space-y-1">
+        {run.map((day) => {
+          const high = tideByDate.get(day.iso);
+          const [, m, d] = day.iso.split("-").map(Number);
+          return (
+            <li key={day.iso} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.6] text-[var(--paper)]">
+              <span className="font-bold">
+                {m}月{d}日({WEEKDAYS[day.weekday]})
+              </span>
+              <span className="text-[12px]">{day.tide}</span>
+              <span
+                className={`rounded-sm bg-[var(--amber)] px-[4px] text-[11px] text-[#1a1204] ${day.bachi === "本命" ? "font-black" : "font-bold"}`}
+              >
+                {day.bachi}
+              </span>
+              {high && high.length > 0
+                ? high.map(([time]) => <TimeLine key={time} kind="満" time={time} />)
+                : null}
+              <TimeLine kind="没" time={sunsetJst(day.iso) ?? "—"} />
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[12px] leading-[1.8] text-[var(--muted)]">
+        入る時間は
+        <Link href="/columns/entry-timing" className="mx-1 text-[var(--teal)] hover:underline">
+          バチ抜けは何時に現場に入るか
+        </Link>
+        に書いています。
+      </p>
+    </section>
+  );
+}
+
 export default function CalendarPage() {
   const today = todayJst();
   const months = seasonMonths(today);
@@ -198,6 +260,8 @@ export default function CalendarPage() {
         </Link>
         から。
       </p>
+
+      <NextBachi months={months} todayIso={today.iso} />
 
       <nav aria-label="月の移動" className="mb-6 flex flex-wrap gap-2">
         {months.map((m) => (
