@@ -64,6 +64,17 @@ export default async function HomePage() {
         <span aria-hidden>→</span>
       </Link>
 
+      <Link
+        href="/columns/river-range-onuman"
+        className="order-1 flex items-center justify-between gap-3 rounded border border-[var(--border)] px-4 py-3 text-sm text-[var(--paper)] hover:border-[var(--teal)] hover:text-[var(--teal)]"
+      >
+        <span>
+          初心者はこの5本
+          <span className="ml-2 text-[11px] text-[var(--muted)]">川バチのルアーの選び方</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
+
       <HomeIntro className="order-5 md:order-2" />
 
       <section className="order-2 md:order-3">

@@ -188,7 +188,15 @@ export default function CalendarPage() {
         <Link href="/lures" className="mx-1 text-[var(--teal)] hover:underline">
           バチ抜けルアー一覧
         </Link>
-        から探せます。
+        から探せます。初心者の方は、入る時間は
+        <Link href="/columns/entry-timing" className="mx-1 text-[var(--teal)] hover:underline">
+          バチ抜けは何時に現場に入るか
+        </Link>
+        、ルアーは
+        <Link href="/columns/river-range-onuman" className="mx-1 text-[var(--teal)] hover:underline">
+          初心者はこの5本
+        </Link>
+        から。
       </p>
 
       <nav aria-label="月の移動" className="mb-6 flex flex-wrap gap-2">

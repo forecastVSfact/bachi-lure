@@ -2,6 +2,8 @@ import Link from "next/link";
 import { BACHI_PAGE_CONFIGS } from "@/lib/bachi-pages";
 
 const COLUMN_LINKS = [
+  { href: "/columns/river-range-onuman", title: "バチ抜けルアー初心者はこの5本をこの通りに買う【オヌマン編】" },
+  { href: "/columns/entry-timing", title: "バチ抜けは何時に現場に入るか" },
   { href: "/columns/river-range-ima", title: "川バチのレンジ別ルアー【アイマ編】" },
   { href: "/columns/hook-sharp", title: "バチ抜けのフック選び決定版" },
   { href: "/columns/worm-bachi", title: "バチ抜けワームの釣り方｜フロートリグ・ノーシンカー3選" },
