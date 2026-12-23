@@ -20,6 +20,8 @@ import { BACHI_PAGE_CONFIGS } from "@/lib/bachi-pages";
 import { excerptComment } from "@/lib/comment-excerpt";
 import { createMetadata } from "@/lib/seo";
 
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const lure = await getLureById(id);
