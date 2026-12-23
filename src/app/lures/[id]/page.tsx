@@ -88,8 +88,18 @@ function AdminComment({ lure }: { lure: Lure }) {
   );
 }
 
+/** watch?v= / youtu.be/ / embed/ のどの形式でも埋め込み用URLに変換する。解釈できなければ null */
+function toYoutubeEmbedUrl(url: string): string | null {
+  const match = url.match(/(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]+)/);
+  if (!match) return null;
+  const start = url.match(/[?&](?:t|start)=(\d+)s?(?:&|$)/);
+  return `https://www.youtube.com/embed/${match[1]}${start ? `?start=${start[1]}` : ""}`;
+}
+
 function YoutubeSection({ lure }: { lure: Lure }) {
   if (!lure.youtube_url) return null;
+  const embedUrl = toYoutubeEmbedUrl(lure.youtube_url);
+  if (!embedUrl) return null;
 
   return (
     <section className="space-y-2">
@@ -97,7 +107,7 @@ function YoutubeSection({ lure }: { lure: Lure }) {
       <div className="overflow-hidden rounded">
         <iframe
           className="aspect-video w-full"
-          src={lure.youtube_url.replace("watch?v=", "embed/")}
+          src={embedUrl}
           title="YouTube"
           allowFullScreen
         />
