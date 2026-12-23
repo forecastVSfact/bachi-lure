@@ -9,7 +9,7 @@ published_at: 2026-11-20T00:00:00+09:00
 
 バチ抜けのフックは、刺さり重視で選んでいる。細軸のトレブルRBのMが愛用品だ。
 
-[がまかつ トレブルRB-M](https://www.amazon.co.jp/s?k=%E3%83%88%E3%83%AC%E3%83%96%E3%83%AB+RB-M+%E3%81%8C%E3%81%BE%E3%81%8B%E3%81%A4&tag=bachilure-22)
+[がまかつ トレブルRB-M](https://www.amazon.co.jp/s?k=%E3%83%88%E3%83%AC%E3%83%96%E3%83%AB+RB-M+%E3%81%8C%E3%81%BE%E3%81%8B%E3%81%A4&tag=bachilure09-22)
 
 理由は単純で、「これで刺さらなければしょうがない」と思えるフックを付けておきたいからだ。バチ抜けは、魚のコンディションによって非常にシビアなバイトの時がある。最高峰のフックを使っておけば、釣り方を合わせることに集中できる。
 
@@ -36,7 +36,7 @@ https://www.youtube.com/watch?v=01i2fsakW8g&t=80s
 
 自分が使っているのは、スミスのシャープナーだ。
 
-[スミス シャープナー ダブルダイヤモンド](https://www.amazon.co.jp/dp/B000B5S3DU?tag=bachilure-22)
+[スミス シャープナー ダブルダイヤモンド](https://www.amazon.co.jp/dp/B000B5S3DU?tag=bachilure09-22)
 
 ## フック交換が面倒な人へ
 
@@ -44,7 +44,7 @@ https://www.youtube.com/watch?v=01i2fsakW8g&t=80s
 
 プライヤーではなく、スプリットリングオープナーをルアーボックスに忍ばせておいてほしい。これがあれば、その場で即交換できる。持っていない人は、買うことを絶対にお勧めする。
 
-[スミス スプリットリングピンセットEX](https://www.amazon.co.jp/dp/B0CXDG6X9Y?tag=bachilure-22)
+[スミス スプリットリングピンセットEX](https://www.amazon.co.jp/dp/B0CXDG6X9Y?tag=bachilure09-22)
 
 自分は、現場に持っていくのを忘れないために、各ルアーボックスに1本ずつ入れている。
 
