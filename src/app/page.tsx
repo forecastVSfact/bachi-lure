@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import Image from "next/image";
+import Link from "next/link";
 import { ColumnCard } from "@/components/ColumnCard";
 import { HomeIntro } from "@/components/HomeIntro";
 import { JsonLd } from "@/components/JsonLd";
@@ -97,13 +98,15 @@ export default async function HomePage() {
                 className="lure-card block rounded px-4 py-4 hover:translate-y-[-2px]"
               >
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--water-mid)] p-1">
+                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--water-mid)] p-1">
                     {lure.image_url ? (
-                      <img
+                      <Image
                         src={lure.image_url}
                         alt={lure.name}
-                        className="max-h-full max-w-full object-contain"
-                        loading="lazy"
+                        fill
+                        sizes="48px"
+                        quality={70}
+                        className="object-contain p-1"
                       />
                     ) : (
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>

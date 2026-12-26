@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BachiTypeBadge } from "@/components/BachiTypeBadge";
 import {
   BACHI_TYPES,
@@ -52,9 +53,14 @@ export function LureSummary({ lure, images, size = "card", linkBachiBadges = fal
           <span className="badge-type rounded px-2 py-1">{LURE_TYPE_LABEL[lure.lure_type] ?? lure.lure_type}</span>
         </div>
         {imageUrl ? (
-          <div className="flex h-full items-center justify-center p-3">
-            <img src={imageUrl} alt={lure.name} className="max-h-full max-w-full object-contain" />
-          </div>
+          <Image
+            src={imageUrl}
+            alt={lure.name}
+            fill
+            sizes="(max-width: 640px) 100vw, 400px"
+            quality={70}
+            className="object-contain p-3"
+          />
         ) : (
           <div className="flex h-full items-center justify-center">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -73,9 +79,9 @@ export function LureSummary({ lure, images, size = "card", linkBachiBadges = fal
             return (
               <div
                 key={img.id}
-                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--water-mid)] p-1"
+                className="relative h-14 w-14 shrink-0 overflow-hidden rounded border border-[var(--border)] bg-[var(--water-mid)]"
               >
-                <img src={thumb} alt="" className="max-h-full max-w-full object-contain" />
+                <Image src={thumb} alt="" fill sizes="56px" quality={70} className="object-contain p-1" />
               </div>
             );
           })}
