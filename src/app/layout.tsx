@@ -102,6 +102,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/calendar" className="hover:text-[var(--teal)]">
               バチ抜けカレンダー
             </Link>
+            <Link href="/contact" className="hover:text-[var(--teal)]">
+              運営者情報・お問い合わせ
+            </Link>
           </nav>
           <p>© 2025 bachi-lure.com All Rights Reserved.</p>
           <p>当サイトのコンテンツの無断転載・AI学習データへの使用を禁止します。</p>
