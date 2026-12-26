@@ -12,6 +12,8 @@ type ColumnFrontmatter = {
   og_image?: string;
   keywords?: string[];
   related_lures?: string[];
+  short_title?: string;
+  pinned?: boolean;
   published_at?: string;
 };
 
@@ -48,6 +50,8 @@ function parseMarkdownFile(content: string): { frontmatter: ColumnFrontmatter; b
       og_image: frontmatter.og_image,
       keywords: parseKeywords(frontmatter.keywords),
       related_lures: parseKeywords(frontmatter.related_lures),
+      short_title: frontmatter.short_title || undefined,
+      pinned: frontmatter.pinned === "true",
       published_at: frontmatter.published_at
     },
     body: match[2].trim()
@@ -65,6 +69,8 @@ function toColumnPost(frontmatter: ColumnFrontmatter, body: string, updatedAt: s
     og_image: frontmatter.og_image ?? null,
     keywords: frontmatter.keywords ?? null,
     related_lures: frontmatter.related_lures ?? null,
+    short_title: frontmatter.short_title ?? null,
+    pinned: frontmatter.pinned ?? false,
     published_at: frontmatter.published_at ?? null,
     created_at: updatedAt,
     updated_at: updatedAt

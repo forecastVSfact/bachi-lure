@@ -19,3 +19,9 @@
 - コラムは `content/columns/` にmarkdownを追加し、masterへpushするとVercelが自動デプロイする。
 - 型チェックは `npx tsc --noEmit`。`tsconfig.tsbuildinfo` は追跡されているので、変更が出たら戻す。
 - 本番の確認は、プレビューURLが保護されているため、デプロイ後の本番で行う。
+
+## トップページ(2026-12-26に作り替え)
+- 並び順: 紹介文(HomeIntro) → カレンダーの次の候補日(HomeNextBachi) → 新着コラム(新しい順3件) → おすすめルアー(+バチ種別リンク) → よく読まれているコラム(閲覧数順3件)。コラムを足すだけで自動更新される。トップのコードは触らない。
+- コラムのfrontmatterに、任意で `short_title:`(トップの一覧だけで使う短い題名。ページ自体の題名は変わらない)と `pinned: true`(閲覧数が少ないうちの「よく読まれているコラム」の仮の候補)を書ける。
+- 閲覧数: コラムを開くと `ColumnViewCounter` が Supabase の `column_views` を+1する(SQLは `supabase/migrations/20261226_column_views.sql`)。合計が100回に届くまでは pinned のコラムを出し、届いたら閲覧数順に切り替わる。自分の端末で数えたくないときは、ブラウザのlocalStorageに `bachi-no-count` を入れる。
+- 次の候補日は `src/lib/next-bachi.ts`(カレンダーページと共通)。

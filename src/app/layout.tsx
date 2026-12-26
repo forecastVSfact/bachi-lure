@@ -71,14 +71,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               bachi-lure.com
             </Link>
             <nav className="flex items-center gap-4 text-[12px]">
+              <Link href="/calendar" className="text-[var(--muted)] hover:text-[var(--teal)]">
+                カレンダー
+              </Link>
               <Link href="/lures" className="text-[var(--muted)] hover:text-[var(--teal)]">
                 ルアー一覧
               </Link>
               <Link href="/columns" className="text-[var(--muted)] hover:text-[var(--teal)]">
                 コラム
-              </Link>
-              <Link href="/calendar" className="text-[var(--muted)] hover:text-[var(--teal)]">
-                カレンダー
               </Link>
             </nav>
           </div>

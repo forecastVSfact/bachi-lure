@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ColumnMarkdown } from "@/components/ColumnMarkdown";
+import { ColumnViewCounter } from "@/components/ColumnViewCounter";
 import { ColumnLures } from "@/components/ColumnLures";
 import { ColumnRelated } from "@/components/ColumnRelated";
 import { JsonLd } from "@/components/JsonLd";
@@ -39,6 +40,7 @@ export default async function ColumnDetailPage({ params }: { params: Promise<{ i
 
   return (
     <article className="lure-card rounded p-4 md:p-8">
+      <ColumnViewCounter columnId={column.id} />
       <JsonLd
         data={[
           buildBreadcrumbJsonLd([

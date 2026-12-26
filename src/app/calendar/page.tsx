@@ -3,25 +3,14 @@ import { CalendarNext } from "@/components/CalendarNext";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/json-ld";
 import { createMetadata } from "@/lib/seo";
-import { buildMonths, todayJst, type CalendarDay, type CalendarMonth, type TideName } from "@/lib/tide-calendar";
+import { nextBachiRun, seasonMonths } from "@/lib/next-bachi";
+import { todayJst, type CalendarDay, type CalendarMonth, type TideName } from "@/lib/tide-calendar";
 import { sunsetJst, tideDaysOfMonth, TIDE_STATION, TIDE_YEAR, type TideDay, type TideEvent } from "@/lib/tide-tokyo";
 
 // 「今日」の印と、表示する月が古くならないよう、1時間ごとに作り直す
 export const revalidate = 3600;
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-// バチ抜けのシーズン(1〜4月)だけを載せる
-const SEASON_START_MONTH = 1;
-const SEASON_END_MONTH = 4;
-
-/** シーズン中は今月から4月まで、シーズン外は次のシーズン(翌年1〜4月)を返す */
-function seasonMonths(today: { year: number; month: number }) {
-  const inSeason = today.month >= SEASON_START_MONTH && today.month <= SEASON_END_MONTH;
-  const year = today.month > SEASON_END_MONTH ? today.year + 1 : today.year;
-  const startMonth = inSeason ? today.month : SEASON_START_MONTH;
-  return buildMonths(year, startMonth, SEASON_END_MONTH - startMonth + 1);
-}
-
 /** 表示しているシーズンの年(11月なら翌年)を、タイトルに入れる */
 export function generateMetadata() {
   const year = seasonMonths(todayJst())[0].year;
@@ -156,16 +145,6 @@ function MonthGrid({ month, todayIso }: { month: CalendarMonth; todayIso: string
       </div>
     </section>
   );
-}
-
-/** 今日以降で、いちばん近い「候補・本命」の連なり(最大5日)を返す */
-function nextBachiRun(months: CalendarMonth[], todayIso: string): CalendarDay[] {
-  const days = months.flatMap((m) => m.days);
-  const start = days.findIndex((d) => d.iso >= todayIso && d.bachi);
-  if (start < 0) return [];
-  const run: CalendarDay[] = [];
-  for (let i = start; i < days.length && days[i].bachi && run.length < 5; i++) run.push(days[i]);
-  return run;
 }
 
 /** ページの先頭に置く、次の釣行日の候補。開くたびに見る理由になる */

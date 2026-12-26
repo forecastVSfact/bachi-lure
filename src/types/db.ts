@@ -49,6 +49,10 @@ export type ColumnPost = {
   keywords: string[] | null;
   /** コラム末尾に出すルアー名(部分一致)。未設定なら評価の高いルアーを出す */
   related_lures?: string[] | null;
+  /** トップページなどの一覧だけで使う短い題名。未設定なら title を出す */
+  short_title?: string | null;
+  /** 閲覧数がまだ少ないとき、トップの「よく読まれているコラム」に出す候補 */
+  pinned?: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
