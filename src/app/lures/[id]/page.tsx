@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { AffiliateLink } from "@/components/AffiliateLink";
 import { LureCard } from "@/components/LureCard";
+import { LureColumns } from "@/components/LureColumns";
 import { LureGallery } from "@/components/LureGallery";
 import { LureSummary } from "@/components/LureSummary";
 import { BachiTypeBadge } from "@/components/BachiTypeBadge";
@@ -259,6 +260,8 @@ export default async function LureDetailPage({ params }: { params: Promise<{ id:
           で確認できます。
         </p>
       </section>
+
+      <LureColumns lureName={lure.name} />
 
       <section>
         <h2 className="section-title mb-3">関連ルアー</h2>
