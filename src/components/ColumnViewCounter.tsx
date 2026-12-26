@@ -19,7 +19,11 @@ export function ColumnViewCounter({ columnId }: { columnId: string }) {
       return;
     }
     const supabase = createSupabaseBrowserClient();
-    void supabase.rpc("increment_column_view", { p_id: columnId });
+    // rpc() は .then() を呼ばれて初めて送信される。結果は使わないので、失敗も黙って捨てる
+    supabase.rpc("increment_column_view", { p_id: columnId }).then(
+      () => undefined,
+      () => undefined
+    );
   }, [columnId]);
 
   return null;
