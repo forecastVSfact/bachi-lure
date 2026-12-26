@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { CalendarColumns } from "@/components/CalendarColumns";
+import { CalendarHonmei } from "@/components/CalendarHonmei";
 import { CalendarNext } from "@/components/CalendarNext";
 import { JsonLd } from "@/components/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/json-ld";
 import { createMetadata } from "@/lib/seo";
-import { nextBachiRun, seasonMonths } from "@/lib/next-bachi";
+import { getNextHonmei, seasonMonths } from "@/lib/next-bachi";
 import { todayJst, type CalendarDay, type CalendarMonth, type TideName } from "@/lib/tide-calendar";
 import { sunsetJst, tideDaysOfMonth, TIDE_STATION, TIDE_YEAR, type TideDay, type TideEvent } from "@/lib/tide-tokyo";
 
@@ -147,58 +149,6 @@ function MonthGrid({ month, todayIso }: { month: CalendarMonth; todayIso: string
   );
 }
 
-/** ページの先頭に置く、次の釣行日の候補。開くたびに見る理由になる */
-function NextBachi({ months, todayIso }: { months: CalendarMonth[]; todayIso: string }) {
-  const run = nextBachiRun(months, todayIso);
-  if (run.length === 0) return null;
-  const tideByDate = new Map<string, TideEvent[]>();
-  for (const m of months) {
-    if (m.year !== TIDE_YEAR) continue;
-    for (const t of tideDaysOfMonth(m.month)) tideByDate.set(t.date, t.high);
-  }
-
-  return (
-    <section
-      aria-labelledby="next-bachi-heading"
-      className="mb-6 rounded-sm border border-[var(--amber)] bg-[rgba(239,159,39,0.08)] px-3 py-3"
-    >
-      <h2 id="next-bachi-heading" className="mb-2 text-[13px] font-bold text-[var(--amber)]">
-        次の候補日
-      </h2>
-      <ul className="space-y-1">
-        {run.map((day) => {
-          const high = tideByDate.get(day.iso);
-          const [, m, d] = day.iso.split("-").map(Number);
-          return (
-            <li key={day.iso} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[1.6] text-[var(--paper)]">
-              <span className="font-bold">
-                {m}月{d}日({WEEKDAYS[day.weekday]})
-              </span>
-              <span className="text-[12px]">{day.tide}</span>
-              <span
-                className={`rounded-sm bg-[var(--amber)] px-[4px] text-[11px] text-[#1a1204] ${day.bachi === "本命" ? "font-black" : "font-bold"}`}
-              >
-                {day.bachi}
-              </span>
-              {high && high.length > 0
-                ? high.map(([time]) => <TimeLine key={time} kind="満" time={time} />)
-                : null}
-              <TimeLine kind="没" time={sunsetJst(day.iso) ?? "—"} />
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 text-[12px] leading-[1.8] text-[var(--muted)]">
-        入る時間は
-        <Link href="/columns/entry-timing" className="mx-1 text-[var(--teal)] hover:underline">
-          バチ抜けは何時に現場に入るか
-        </Link>
-        に書いています。
-      </p>
-    </section>
-  );
-}
-
 export default function CalendarPage() {
   const today = todayJst();
   const months = seasonMonths(today);
@@ -215,73 +165,49 @@ export default function CalendarPage() {
           ])
         ]}
       />
-      <h1 className="serif-title mb-4 text-2xl font-bold md:text-3xl">{year}年バチ抜けカレンダー</h1>
-      <p className="mb-3 text-[13px] leading-[1.9] text-[var(--paper)]">
-        釣行日を決めるための、1〜4月のバチ抜けカレンダーです。潮回り(大潮・中潮・小潮)、
-        {hasTide ? `${TIDE_STATION}の満潮と日没` : "東京の日没"}の時刻、新月・満月を、月ごとに並べています。
-      </p>
-      <p className="mb-6 text-[13px] leading-[1.9] text-[var(--paper)]">
-        ただし、潮回りだけで抜ける日が決まるわけではありません。見極め方は
-        <Link href="/columns/bachi-judge" className="mx-1 text-[var(--teal)] hover:underline">
-          バチ抜け発生条件の見極め方
-        </Link>
-        に書いています。使うルアーは
-        <Link href="/lures" className="mx-1 text-[var(--teal)] hover:underline">
-          バチ抜けルアー一覧
-        </Link>
-        から探せます。初心者の方は、入る時間は
-        <Link href="/columns/entry-timing" className="mx-1 text-[var(--teal)] hover:underline">
-          バチ抜けは何時に現場に入るか
-        </Link>
-        、ルアーは
-        <Link href="/columns/river-range-onuman" className="mx-1 text-[var(--teal)] hover:underline">
-          初心者はこの5本
-        </Link>
-        から。
-      </p>
+      <h1 className="serif-title mb-1 text-2xl font-bold md:text-3xl">{year}年バチ抜けカレンダー</h1>
+      <p className="mb-4 text-[13px] text-[var(--muted)]">次に抜けやすい日が、ひと目で分かる。</p>
 
-      <NextBachi months={months} todayIso={today.iso} />
+      <CalendarHonmei next={getNextHonmei(months, today.iso)} />
 
       <nav aria-label="月の移動" className="mb-6 flex flex-wrap gap-2">
-        {months.map((m) => (
+        {months.map((m, index) => (
           <a
             key={`${m.year}-${m.month}`}
             href={`#m${m.month}`}
-            className="rounded border border-[var(--border)] px-3 py-1 text-[12px] text-[var(--paper)] hover:border-[var(--teal)] hover:text-[var(--teal)]"
+            className={`rounded-full border px-3 py-1 text-[12px] hover:border-[var(--teal)] hover:text-[var(--teal)] ${
+              index === 0 ? "border-[var(--teal)] text-[var(--teal)]" : "border-[var(--border)] text-[var(--paper)]"
+            }`}
           >
             {m.month}月
           </a>
         ))}
       </nav>
 
-      <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-2 text-[11px] leading-[1.8] text-[var(--muted)]">
-        <p>
-          <span><span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／ <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 🌑新月・🌕満月の日は、日付の右に表示</span>
-        </p>
-        <p className="mt-1">
-          <span className="mr-3 rounded-sm bg-[var(--amber)] px-1.5 font-black text-[#1a1204]">本命</span>
-          <span className="mr-3 rounded-sm bg-[var(--amber)] px-1.5 font-bold text-[#1a1204]">候補</span>
-          <span>管理人のバチ抜けの目安 ／ 黄色の枠が今日</span>
-        </p>
+      <div className="space-y-10">
+        {months.map((month, index) => (
+          <div key={`${month.year}-${month.month}`} className="space-y-10">
+            <MonthGrid month={month} todayIso={today.iso} />
+            {index === 0 ? <CalendarColumns /> : null}
+          </div>
+        ))}
       </div>
 
-      <div className="mb-8 rounded-sm border border-[var(--border)] px-3 py-3 text-[12px] leading-[1.9] text-[var(--paper)]">
-        <p className="mb-1 text-[13px] font-semibold">バチ抜けの目安の見方</p>
-        <p>
-          「候補」「本命」は、釣果や実際のバチの発生とは関係なく、次のルールだけで機械的に付けています。
+      <details className="mt-8 rounded-sm border border-[var(--border)] px-3 py-3 text-[12px] leading-[1.9] text-[var(--paper)]">
+        <summary className="cursor-pointer text-[13px] font-semibold">表の見方・「候補」「本命」の決め方</summary>
+        <p className="mt-2">
+          <span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／{" "}
+          <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 🌑新月・🌕満月の日は、日付の右に表示 ／ 黄色の枠が今日
+        </p>
+        <p className="mt-2">
+          釣果や実際のバチの発生とは関係なく、次のルールだけで機械的に付けています。
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>大潮の最終日から、大潮のあとの中潮の4日目まで：候補</li>
           <li>そのうち、大潮のあとの中潮の2日目と3日目：本命</li>
           <li>大潮の前の中潮(表では「大潮前」)：印なし</li>
         </ul>
-      </div>
-
-      <div className="space-y-10">
-        {months.map((month) => (
-          <MonthGrid key={`${month.year}-${month.month}`} month={month} todayIso={today.iso} />
-        ))}
-      </div>
+      </details>
 
       <CalendarNext />
 
