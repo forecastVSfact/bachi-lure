@@ -48,7 +48,8 @@ function paragraphText(children: ReactNode): string {
 function affiliateStore(href: string): "amazon" | "rakuten" | null {
   try {
     const host = new URL(href).hostname;
-    if (host.endsWith("amazon.co.jp")) return "amazon";
+    // 短縮リンク(SiteStripeで作るamzn.toや、link.amazon)もアフィリエイトとして扱う
+    if (host.endsWith("amazon.co.jp") || host === "amzn.to" || host === "link.amazon" || host === "amzn.asia") return "amazon";
     if (host.endsWith("rakuten.co.jp")) return "rakuten";
   } catch {
     return null;
