@@ -111,6 +111,13 @@ export async function getLures(filters?: {
   return ((data ?? []) as LureRowWithRelations[]).map(toLure);
 }
 
+/** 管理人コメント内の自動リンク用。全ルアーの id と名前だけを取る */
+export async function getLureNames() {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("lures").select("id, name");
+  return ((data ?? []) as Array<{ id: string; name: string }>).filter((row) => row.id && row.name);
+}
+
 export async function getLureById(id: string) {
   noStore();
   const supabase = await createSupabaseServerClient();

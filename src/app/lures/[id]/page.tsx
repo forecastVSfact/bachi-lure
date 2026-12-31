@@ -16,7 +16,8 @@ import {
 } from "@/lib/constants";
 import type { Lure } from "@/types/db";
 import { buildBreadcrumbJsonLd, buildLureProductJsonLd } from "@/lib/json-ld";
-import { getLureById, getLureImages, getLuresByMaker, getRelatedLures } from "@/lib/data";
+import { getLureById, getLureImages, getLureNames, getLuresByMaker, getRelatedLures } from "@/lib/data";
+import { splitCommentByLureNames, type LureNameEntry } from "@/lib/comment-links";
 import { BACHI_PAGE_CONFIGS } from "@/lib/bachi-pages";
 import { excerptComment } from "@/lib/comment-excerpt";
 import { createMetadata } from "@/lib/seo";
@@ -77,14 +78,29 @@ function AffiliateButtons({ lure }: { lure: Lure }) {
   );
 }
 
-function AdminComment({ lure }: { lure: Lure }) {
+function AdminComment({ lure, lureNames }: { lure: Lure; lureNames: LureNameEntry[] }) {
+  const comment = lure.comment && lure.comment.trim() ? lure.comment : null;
+  // コメント中に出てくる他のルアー名は、そのルアーのページへリンクする
+  const parts = comment ? splitCommentByLureNames(comment, lure.id, lureNames) : [];
   return (
     <section
       id="admin-comment"
       className="border-l-[3px] border-[var(--teal)] bg-[rgba(29,158,117,0.05)] px-5 py-4 text-[13px] leading-[1.8] text-[var(--paper)]"
     >
       <h2 className="mb-2 text-xs tracking-[0.1em] text-[var(--muted)]">管理人コメント</h2>
-      <p>{lure.comment && lure.comment.trim() ? lure.comment : "使ったことがないため記載なし"}</p>
+      <p>
+        {comment
+          ? parts.map((part, index) =>
+              part.lureId ? (
+                <Link key={index} href={`/lures/${part.lureId}`} className="text-[var(--teal)] hover:underline">
+                  {part.text}
+                </Link>
+              ) : (
+                <span key={index}>{part.text}</span>
+              )
+            )
+          : "使ったことがないため記載なし"}
+      </p>
     </section>
   );
 }
@@ -121,10 +137,11 @@ export default async function LureDetailPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const lure = await getLureById(id);
   if (!lure) notFound();
-  const [images, related, makerLures] = await Promise.all([
+  const [images, related, makerLures, lureNames] = await Promise.all([
     getLureImages(lure.id),
     getRelatedLures(lure.id, lure.bachi_types, lure.size_mm),
-    getLuresByMaker(lure.id, lure.maker, 3)
+    getLuresByMaker(lure.id, lure.maker, 3),
+    getLureNames()
   ]);
   // 関連ルアーと重複しないものだけ、同じメーカーの枠に出す
   const relatedIds = new Set(related.map((r) => r.id));
@@ -225,7 +242,7 @@ export default async function LureDetailPage({ params }: { params: Promise<{ id:
       </div>
 
       {/* スマホ・PC共通。以前は両レイアウトに二重に出力していた（重複HTML・id重複）ため1か所にまとめた */}
-      <AdminComment lure={lure} />
+      <AdminComment lure={lure} lureNames={lureNames} />
       <YoutubeSection lure={lure} />
 
       <section className="space-y-3">
