@@ -37,7 +37,7 @@ export function splitCommentByLureNames(comment: string, selfId: string, lures: 
   const parts: CommentPart[] = [];
   const linked = new Set<string>();
   let cursor = 0;
-  for (const match of comment.matchAll(pattern)) {
+  for (const match of Array.from(comment.matchAll(pattern))) {
     const start = match.index ?? 0;
     const id = byName.get(match[0]);
     if (!id || id === selfId || linked.has(id)) continue;
