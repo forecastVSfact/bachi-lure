@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { NextHonmei } from "@/lib/next-bachi";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -50,6 +51,12 @@ export function CalendarHonmei({ next }: { next: NextHonmei | null }) {
           {around.map((day) => `${day.month}/${day.day}(${WEEKDAYS[day.weekday]})`).join("　")}
         </p>
       ) : null}
+      <Link
+        href="/columns/entry-timing"
+        className="mt-3 block rounded border border-[#3a2c12] px-3 py-2 text-[13px] text-[var(--paper)] hover:border-[var(--amber)] hover:text-[var(--amber)]"
+      >
+        この日、何時に入る？　バチ抜けは何時に現場に入るか →
+      </Link>
     </section>
   );
 }
