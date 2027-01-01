@@ -66,7 +66,7 @@ Amazonで探すときのリンクだ。大きいサイズも、ここから探�
 
 Amazonは、急に特定のルアーが中古並みに安くなることがある。それを探すのも楽しい。
 
-ヒソカとノガレは、2026年末の時点で、1,000円を切っていた。
+ヒソカは、2026年末の時点で、1,000円を切っていた。
 
 - [ピックアップ ノガレ120F](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%83%E3%82%AF%E3%82%A2%E3%83%83%E3%83%97+%E3%83%8E%E3%82%AC%E3%83%AC120F&tag=bachilure09-22)、[ノガレ160F](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%83%E3%82%AF%E3%82%A2%E3%83%83%E3%83%97+%E3%83%8E%E3%82%AC%E3%83%AC160F&tag=bachilure09-22)
 - [モアザン ヒソカ120F](https://www.amazon.co.jp/s?k=%E3%83%A2%E3%82%A2%E3%82%B6%E3%83%B3+%E3%83%92%E3%82%BD%E3%82%AB120F&tag=bachilure09-22)、[ヒソカ150F-SSR](https://www.amazon.co.jp/s?k=%E3%83%A2%E3%82%A2%E3%82%B6%E3%83%B3+%E3%83%92%E3%82%BD%E3%82%AB150F-SSR&tag=bachilure09-22)
