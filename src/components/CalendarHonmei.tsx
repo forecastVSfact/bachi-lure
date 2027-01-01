@@ -55,7 +55,7 @@ export function CalendarHonmei({ next }: { next: NextHonmei | null }) {
         href="/columns/entry-timing"
         className="mt-3 block rounded border border-[#3a2c12] px-3 py-2 text-[13px] text-[var(--paper)] hover:border-[var(--amber)] hover:text-[var(--amber)]"
       >
-        この日、何時に入る？　バチ抜けは何時に現場に入るか →
+        この日、何時に入る？　入る時間のコラムへ →
       </Link>
     </section>
   );

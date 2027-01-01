@@ -57,15 +57,21 @@ function DayCell({
   sunset: string | null;
   isToday: boolean;
 }) {
-  const border = day.bachi ? BACHI_CELL[day.bachi] : isToday ? "border-[var(--amber)]" : "border-[var(--border)]";
+  // 今日は、候補・本命の橙と区別できるよう、白い太枠と、白い丸の日付で示す（本命の日でも重なって消えない）
+  const border = day.bachi ? BACHI_CELL[day.bachi] : "border-[var(--border)]";
   return (
     <div
       className={`flex min-h-[7.2rem] flex-col rounded-sm border px-[2px] py-1 ${border} ${
-        isToday && !day.bachi ? "ring-1 ring-[var(--amber)]" : ""
+        isToday ? "ring-2 ring-[var(--paper)]" : ""
       }`}
     >
       <div className="flex items-start justify-between leading-none">
-        <span className={`text-[13px] ${isToday ? "font-bold text-[var(--amber)]" : "text-[var(--paper)]"}`}>
+        <span
+          className={`text-[13px] ${
+            isToday ? "rounded-full bg-[var(--paper)] px-[5px] py-[2px] font-bold text-[#060d14]" : "text-[var(--paper)]"
+          }`}
+          aria-label={isToday ? `今日 ${day.day}日` : undefined}
+        >
           {day.day}
         </span>
         {day.phase === "新月" || day.phase === "満月" ? (
@@ -197,7 +203,7 @@ export default function CalendarPage() {
         <summary className="cursor-pointer text-[13px] font-semibold">表の見方・「候補」「本命」の決め方</summary>
         <p className="mt-2">
           <span className="mr-1 rounded-sm bg-[rgba(29,158,117,0.3)] px-[3px] font-bold text-[#5fe3b8]">満</span>満潮の時刻 ／{" "}
-          <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 🌑新月・🌕満月の日は、日付の右に表示 ／ 黄色の枠が今日
+          <span className="mr-1 rounded-sm bg-[rgba(255,120,80,0.3)] px-[3px] font-bold text-[#ff9a7a]">没</span>日没の時刻（どちらも日本時間） ／ 🌑新月・🌕満月の日は、日付の右に表示 ／ 白い枠と白い丸の日付が今日
         </p>
         <p className="mt-2">
           釣果や実際のバチの発生とは関係なく、次のルールだけで機械的に付けています。
