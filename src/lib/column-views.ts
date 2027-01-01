@@ -1,4 +1,5 @@
-import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { unstable_cache } from "next/cache";
+import { createSupabasePublicClient } from "@/lib/supabase-public";
 import type { ColumnPost } from "@/types/db";
 
 /** この回数より閲覧が少ないうちは、順位が安定しないので、pinned(仮の3本)を出す */
@@ -8,10 +9,10 @@ export function displayTitle(column: Pick<ColumnPost, "title" | "short_title">):
   return column.short_title?.trim() || column.title;
 }
 
-/** 閲覧数の多い順のコラムID。表がまだ無い・読めないときは空 */
-async function loadViewRanking(): Promise<{ ids: string[]; total: number }> {
+/** 閲覧数の多い順のコラムID。表がまだ無い・読めないときは空。順位は1時間ごとの更新で十分なのでキャッシュする */
+const loadViewRanking = unstable_cache(async (): Promise<{ ids: string[]; total: number }> => {
   try {
-    const supabase = await createSupabaseServerClient();
+    const supabase = createSupabasePublicClient();
     const { data, error } = await supabase
       .from("column_views")
       .select("column_id, views")
@@ -26,7 +27,7 @@ async function loadViewRanking(): Promise<{ ids: string[]; total: number }> {
   } catch {
     return { ids: [], total: 0 };
   }
-}
+}, ["column-view-ranking"], { revalidate: 3600 });
 
 /**
  * トップの「よく読まれているコラム」。閲覧数の多い順に limit 本。
