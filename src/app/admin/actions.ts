@@ -1,6 +1,6 @@
 ﻿"use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
@@ -88,6 +88,7 @@ export async function upsertLure(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidateTag("lures");
 }
 
 export async function deleteLure(formData: FormData) {
@@ -95,6 +96,7 @@ export async function deleteLure(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   await supabase.from("lures").delete().eq("id", String(formData.get("id")));
   revalidatePath("/admin");
+  revalidateTag("lures");
 }
 
 export async function upsertColumn(formData: FormData) {
@@ -110,6 +112,7 @@ export async function upsertColumn(formData: FormData) {
     published_at: payload.published_at || null
   });
   revalidatePath("/admin");
+  revalidateTag("columns");
 }
 
 export async function deleteColumn(formData: FormData) {
@@ -117,5 +120,6 @@ export async function deleteColumn(formData: FormData) {
   const supabase = createSupabaseAdminClient();
   await supabase.from("columns").delete().eq("id", String(formData.get("id")));
   revalidatePath("/admin");
+  revalidateTag("columns");
 }
 

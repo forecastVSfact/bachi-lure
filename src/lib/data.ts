@@ -1,7 +1,7 @@
-﻿import { unstable_noStore as noStore } from "next/cache";
+﻿import { unstable_cache } from "next/cache";
 import { getFileColumnById, loadFileColumns, mergeColumns } from "@/lib/column-content";
 import { pickPrimaryImageUrl } from "@/lib/lure-image";
-import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { createSupabasePublicClient } from "@/lib/supabase-public";
 import type { ColumnPost, Lure, LureImage } from "@/types/db";
 
 function shuffle<T>(items: T[]): T[] {
@@ -11,6 +11,13 @@ function shuffle<T>(items: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/** Supabaseへの問い合わせ結果を共有キャッシュする秒数。管理画面で更新したときはタグで即時に破棄する */
+const CACHE_SECONDS = 3600;
+
+function cacheDb<A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string, tag: "lures" | "columns") {
+  return unstable_cache(fn, [key], { revalidate: CACHE_SECONDS, tags: [tag] });
 }
 
 const LURE_SELECT = "*, lure_bachi_types(bachi_type), lure_images(id, external_url, storage_path, sort_order)";
@@ -31,8 +38,8 @@ function toLure(row: LureRowWithRelations): Lure {
   };
 }
 
-export async function getTopStats() {
-  const supabase = await createSupabaseServerClient();
+const fetchTopStats = cacheDb(async () => {
+  const supabase = createSupabasePublicClient();
   const [{ count: lureCount }, { count: fishedCount }] = await Promise.all([
     supabase.from("lures").select("id", { count: "exact", head: true }),
     // 評価（rating）あり＝管理人が実釣したルアー。未評価は掲載のみで実釣インプレ対象外。
@@ -43,21 +50,26 @@ export async function getTopStats() {
     lureCount: lureCount ?? 0,
     fishedCount: fishedCount ?? 0
   };
+}, "top-stats", "lures");
+
+export async function getTopStats() {
+  return fetchTopStats();
 }
 
-export async function getRecommendedLures(limit = 5) {
-  noStore();
-  const supabase = await createSupabaseServerClient();
+const fetchRecommendedLures = cacheDb(async () => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase.from("lures").select(LURE_SELECT).eq("rating", 5);
+  return ((data ?? []) as LureRowWithRelations[]).map(toLure);
+}, "recommended-lures", "lures");
 
-  const lures = ((data ?? []) as LureRowWithRelations[]).map(toLure);
-  return shuffle(lures).slice(0, limit);
+export async function getRecommendedLures(limit = 5) {
+  // 候補の取得だけキャッシュし、毎回のランダムな並べ替えは今までどおり行う
+  return shuffle(await fetchRecommendedLures()).slice(0, limit);
 }
 
 /** 実釣評価の高い順（同点は名前順）。コラムから個別ルアーページへ内部リンクを張るために使う */
-export async function getTopRatedLures(limit = 6) {
-  noStore();
-  const supabase = await createSupabaseServerClient();
+const fetchTopRatedLures = cacheDb(async (limit: number) => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase
     .from("lures")
     .select(LURE_SELECT)
@@ -66,14 +78,21 @@ export async function getTopRatedLures(limit = 6) {
     .order("name", { ascending: true })
     .limit(limit);
   return ((data ?? []) as LureRowWithRelations[]).map(toLure);
+}, "top-rated-lures", "lures");
+
+export async function getTopRatedLures(limit = 6) {
+  return fetchTopRatedLures(limit);
 }
 
 /** 名前の一部(例: "ミドルアッパー")ごとに最初に見つかった1本を、指定順に返す。コラムの「紹介したルアー」用 */
-export async function getLuresByNameKeywords(keywords: string[]) {
-  noStore();
-  const supabase = await createSupabaseServerClient();
+const fetchLuresByName = cacheDb(async () => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase.from("lures").select(LURE_SELECT).order("name", { ascending: true });
-  const lures = ((data ?? []) as LureRowWithRelations[]).map(toLure);
+  return ((data ?? []) as LureRowWithRelations[]).map(toLure);
+}, "lures-by-name", "lures");
+
+export async function getLuresByNameKeywords(keywords: string[]) {
+  const lures = await fetchLuresByName();
   const picked: typeof lures = [];
   for (const keyword of keywords) {
     const hit = lures.find((lure) => lure.name.includes(keyword) && !picked.some((p) => p.id === lure.id));
@@ -82,15 +101,14 @@ export async function getLuresByNameKeywords(keywords: string[]) {
   return picked;
 }
 
-export async function getLures(filters?: {
+export const getLures = cacheDb(async (filters?: {
   bachi?: string;
   type?: string;
   speed?: string;
   casting?: string;
   q?: string;
-}) {
-  noStore();
-  const supabase = await createSupabaseServerClient();
+}) => {
+  const supabase = createSupabasePublicClient();
   let query = supabase.from("lures").select(LURE_SELECT).order("updated_at", { ascending: false });
 
   if (filters?.bachi && filters.bachi !== "all") {
@@ -109,27 +127,26 @@ export async function getLures(filters?: {
 
   const { data } = await query;
   return ((data ?? []) as LureRowWithRelations[]).map(toLure);
-}
+}, "lures-list", "lures");
 
 /** 管理人コメント内の自動リンク用。全ルアーの id と名前だけを取る */
-export async function getLureNames() {
-  const supabase = await createSupabaseServerClient();
+export const getLureNames = cacheDb(async () => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase.from("lures").select("id, name");
   return ((data ?? []) as Array<{ id: string; name: string }>).filter((row) => row.id && row.name);
-}
+}, "lure-names", "lures");
 
-export async function getLureById(id: string) {
-  noStore();
-  const supabase = await createSupabaseServerClient();
+export const getLureById = cacheDb(async (id: string) => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase.from("lures").select(LURE_SELECT).eq("id", id).single();
   return data ? toLure(data as LureRowWithRelations) : null;
-}
+}, "lure-by-id", "lures");
 
-export async function getLureImages(lureId: string) {
-  const supabase = await createSupabaseServerClient();
+export const getLureImages = cacheDb(async (lureId: string) => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase.from("lure_images").select("*").eq("lure_id", lureId).order("sort_order");
   return (data ?? []) as LureImage[];
-}
+}, "lure-images", "lures");
 
 function countBachiOverlap(candidateTypes: string[], currentTypes: string[]): number {
   const current = new Set(currentTypes);
@@ -142,8 +159,8 @@ function sizeDistanceMm(base: number | null, candidate: number | null): number {
 }
 
 /** バチ種別が1つ以上一致するルアー。一致数が多い順→サイズが近い順で最大6件 */
-export async function getRelatedLures(lureId: string, bachiTypes: string[], sizeMm: number | null) {
-  const supabase = await createSupabaseServerClient();
+export const getRelatedLures = cacheDb(async (lureId: string, bachiTypes: string[], sizeMm: number | null) => {
+  const supabase = createSupabasePublicClient();
   if (!bachiTypes.length) return [];
 
   const { data: relationRows } = await supabase
@@ -166,12 +183,11 @@ export async function getRelatedLures(lureId: string, bachiTypes: string[], size
       return sizeDistanceMm(sizeMm, a.size_mm) - sizeDistanceMm(sizeMm, b.size_mm);
     })
     .slice(0, 6);
-}
+}, "related-lures", "lures");
 
 /** 同じメーカーの他のルアー。個別ページ同士の内部リンクを増やすために使う（最大limit件、評価の高い順） */
-export async function getLuresByMaker(lureId: string, maker: string | null | undefined, limit = 3) {
-  if (!maker?.trim()) return [];
-  const supabase = await createSupabaseServerClient();
+const fetchLuresByMaker = cacheDb(async (lureId: string, maker: string, limit: number) => {
+  const supabase = createSupabasePublicClient();
   const { data } = await supabase
     .from("lures")
     .select(LURE_SELECT)
@@ -181,22 +197,33 @@ export async function getLuresByMaker(lureId: string, maker: string | null | und
     .order("name", { ascending: true })
     .limit(limit);
   return ((data ?? []) as LureRowWithRelations[]).map(toLure);
+}, "lures-by-maker", "lures");
+
+export async function getLuresByMaker(lureId: string, maker: string | null | undefined, limit = 3) {
+  if (!maker?.trim()) return [];
+  return fetchLuresByMaker(lureId, maker, limit);
 }
 
+/** DBのコラムだけをキャッシュする。ファイルのコラム(content/columns)は、デプロイ直後から反映されるよう毎回読む */
+const fetchColumnRows = cacheDb(async () => {
+  const supabase = createSupabasePublicClient();
+  const { data } = await supabase.from("columns").select("*").order("published_at", { ascending: false });
+  return (data ?? []) as ColumnPost[];
+}, "column-rows", "columns");
+
+const fetchColumnRowById = cacheDb(async (id: string) => {
+  const supabase = createSupabasePublicClient();
+  const { data } = await supabase.from("columns").select("*").eq("id", id).single();
+  return (data ?? null) as ColumnPost | null;
+}, "column-row-by-id", "columns");
+
 export async function getLatestColumns(limit = 3) {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("columns")
-    .select("*")
-    .order("published_at", { ascending: false });
-  const columns = mergeColumns((data ?? []) as ColumnPost[], loadFileColumns());
+  const columns = mergeColumns(await fetchColumnRows(), loadFileColumns());
   return columns.slice(0, limit);
 }
 
 export async function getColumns(category?: string) {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("columns").select("*").order("published_at", { ascending: false });
-  let columns = mergeColumns((data ?? []) as ColumnPost[], loadFileColumns());
+  let columns = mergeColumns(await fetchColumnRows(), loadFileColumns());
   if (category && category !== "all") {
     columns = columns.filter((column) => column.category === category);
   }
@@ -207,8 +234,6 @@ export async function getColumnById(id: string) {
   const fileColumn = getFileColumnById(id);
   if (fileColumn) return fileColumn;
 
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("columns").select("*").eq("id", id).single();
-  return data as ColumnPost | null;
+  return fetchColumnRowById(id);
 }
 
